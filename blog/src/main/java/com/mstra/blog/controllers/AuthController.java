@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/auth")
+@RequestMapping("/api/auth/login")
 public class AuthController {
     private final AuthenticationService authenticationService;
 
@@ -21,6 +21,7 @@ public class AuthController {
     public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
         UserDetails userDetails = authenticationService.authenticate(request.getEmail(), request.getPassword());
         String tokenValue = authenticationService.generateToken(userDetails);
+        System.out.println(tokenValue);
 
         AuthResponse authResponse = AuthResponse.builder()
                 .token(tokenValue)

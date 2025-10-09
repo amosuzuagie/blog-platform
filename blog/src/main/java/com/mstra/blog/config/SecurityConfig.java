@@ -1,5 +1,6 @@
 package com.mstra.blog.config;
 
+import com.mstra.blog.domain.entities.User;
 import com.mstra.blog.repositories.UserRepository;
 import com.mstra.blog.security.BlogUserDetailsService;
 import com.mstra.blog.security.JwtAuthenticationFilter;
@@ -28,14 +29,26 @@ public class SecurityConfig {
 
     @Bean
     public UserDetailsService userDetailsService(UserRepository repository) {
-        return new BlogUserDetailsService(repository);
+        BlogUserDetailsService blogUserDetailsService = new BlogUserDetailsService(repository);
+
+        String email = "testuser@gmail.com";
+        repository.findByEmail(email).orElseGet(() -> {
+            User newUser = User.builder()
+                    .name("Test User")
+                    .email(email)
+                    .password(passwordEncoder().encode("password"))
+                    .build();
+            return repository.save(newUser);
+        });
+
+        return blogUserDetailsService;
     }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter authenticationFilter) throws Exception {
         return http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth").permitAll()
+                        .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/posts/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/tags/**").permitAll()
