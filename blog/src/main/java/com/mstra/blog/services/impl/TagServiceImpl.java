@@ -3,6 +3,7 @@ package com.mstra.blog.services.impl;
 import com.mstra.blog.domain.entities.Tag;
 import com.mstra.blog.repositories.TagRepository;
 import com.mstra.blog.services.TagService;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -55,5 +56,18 @@ public class TagServiceImpl implements TagService {
         });
     }
 
+    @Override
+    public Tag getTagById(UUID id) {
+        return tagRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Tag with ID '%s' was not found", id)));
+    }
 
+    @Override
+    public List<Tag> getTagByIds(Set<UUID> ids) {
+        List<Tag> foundTags = tagRepository.findAllById(ids);
+        if (foundTags.size() != ids.size()) {
+            throw new EntityNotFoundException("Not all tag IDs exist");
+        }
+        return foundTags;
+    }
 }

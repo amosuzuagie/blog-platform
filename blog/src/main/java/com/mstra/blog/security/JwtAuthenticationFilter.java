@@ -39,6 +39,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 if (userDetails instanceof BlogUserDetails) {
                     request.setAttribute("userId", ((BlogUserDetails) userDetails).getId());
                 }
+                System.out.println("Jwt filter triggered for " + request.getMethod() + " " + request.getRequestURI());
             }
         } catch (Exception ex) {
             log.warn("Received invalid auth token");
